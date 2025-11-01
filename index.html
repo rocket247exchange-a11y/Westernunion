@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WU Money Transfer Tracker</title>
+  <style>
+    :root {
+      --wu-yellow: #ffcc00;
+      --wu-black: #000000;
+      --gray-bg: #f5f5f5;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background-color: var(--gray-bg);
+      color: var(--wu-black);
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: var(--wu-black);
+      color: var(--wu-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 25px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    header a {
+      color: var(--wu-yellow);
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .landing {
+      text-align: center;
+      margin-top: 100px;
+    }
+
+    .landing h2 {
+      color: var(--wu-black);
+      font-size: 28px;
+      margin-bottom: 15px;
+    }
+
+    .landing input {
+      padding: 12px;
+      width: 280px;
+      border: 2px solid var(--wu-black);
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    .landing button {
+      padding: 12px 25px;
+      background-color: var(--wu-yellow);
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      margin-left: 10px;
+      cursor: pointer;
+      color: var(--wu-black);
+      transition: 0.3s;
+    }
+
+    .landing button:hover {
+      background-color: #e6b800;
+    }
+
+    .tracker {
+      display: none;
+      width: 80%;
+      margin: 40px auto;
+      background: white;
+      border-radius: 10px;
+      padding: 25px 30px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .progress {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 35px;
+    }
+
+    .progress-line {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      height: 5px;
+      width: 66.6%; /* up to 3rd step */
+      background: var(--wu-yellow);
+      transform: translateY(-50%);
+      border-radius: 5px;
+      animation: grow 2s ease-out;
+    }
+
+    @keyframes grow {
+      from { width: 0; }
+      to { width: 66.6%; }
+    }
+
+    .step {
+      position: relative;
+      text-align: center;
+      z-index: 1;
+    }
+
+    .step .dot {
+      height: 22px;
+      width: 22px;
+      border-radius: 50%;
+      border: 3px solid var(--wu-black);
+      background-color: white;
+      margin: 0 auto;
+    }
+
+    .step.active .dot {
+      background-color: var(--wu-yellow);
+      border-color: var(--wu-yellow);
+    }
+
+    .step span {
+      display: block;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--wu-black);
+      font-weight: 600;
+    }
+
+    .event {
+      margin-bottom: 20px;
+      border-left: 4px solid var(--wu-yellow);
+      padding-left: 15px;
+    }
+
+    .event h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--wu-black);
+    }
+
+    .event p {
+      margin: 6px 0 0;
+      color: #444;
+      font-size: 14px;
+    }
+
+    .timestamp {
+      margin-top: 6px;
+      font-size: 13px;
+      color: #777;
+      font-family: monospace;
+    }
+
+    .amount {
+      background: #fff7cc;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 25px;
+      border: 1px solid #f5e04c;
+    }
+
+    .amount strong {
+      color: var(--wu-black);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>WU Money Transfer</h1>
+    <a href="#">www.wu.com</a>
+  </header>
+
+  <div class="landing" id="landing">
+    <h2>Enter Your MTCN Number to Track Transfer</h2>
+    <input type="text" id="mtcn" placeholder="Enter MTCN Number">
+    <button onclick="checkMTCN()">Track</button>
+  </div>
+
+  <div class="tracker" id="tracker">
+    <h2>Transfer Tracking – FARRUKH KHAN</h2>
+    <div class="progress">
+      <div class="progress-line"></div>
+      <div class="step active"><div class="dot"></div><span>Sent</span></div>
+      <div class="step active"><div class="dot"></div><span>In Transit</span></div>
+      <div class="step active"><div class="dot"></div><span>Delivered</span></div>
+      <div class="step"><div class="dot"></div><span>Received</span></div>
+    </div>
+
+    <div class="event">
+      <h3>Transfer of £5,478.90 sent to FARRUKH KHAN</h3>
+      <p>Transaction successfully processed via Western Union.</p>
+      <div class="timestamp" id="time1"></div>
+    </div>
+
+    <div class="event">
+      <h3>Funds currently in transit to receiver’s bank</h3>
+      <p>Money moving securely through international clearing channels.</p>
+      <div class="timestamp" id="time2"></div>
+    </div>
+
+    <div class="event">
+      <h3>Funds delivered to recipient’s financial institution</h3>
+      <p>Pending release – delivery charge of £50 required.</p>
+      <div class="timestamp" id="time3"></div>
+    </div>
+
+    <div class="amount">
+      <strong>Status:</strong> Pending delivery charge (£50) before funds release.
+    </div>
+  </div>
+
+  <script>
+    function checkMTCN() {
+      const input = document.getElementById("mtcn").value.trim();
+      const landing = document.getElementById("landing");
+      const tracker = document.getElementById("tracker");
+
+      if (input === "75936352835") {
+        landing.style.display = "none";
+        tracker.style.display = "block";
+
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById("time1").textContent = `Timestamp: ${today} | 09:42 AM`;
+        document.getElementById("time2").textContent = `Timestamp: ${today} | 09:45 AM`;
+        document.getElementById("time3").textContent = `Timestamp: ${today} | 09:48 AM`;
+      } else {
+        alert("Invalid MTCN Number. Please check and try again.");
+      }
+    }
+  </script>
+</body>
+      </html>
